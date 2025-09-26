@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiSathi - Digital Farming Assistant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5fff6;
+            color: #333;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #2e7d32, #43a047);
+            color: #fff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: bold;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-right div {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Welcome Section with Background Image */
+        .welcome {
+            background: url('https://cdn.pixabay.com/photo/2016/11/29/04/00/agriculture-1867212_1280.jpg') center/cover no-repeat;
+            color: #fff;
+            margin: 15px;
+            padding: 40px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .welcome::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+        }
+        .welcome h2, .welcome p, .welcome button {
+            position: relative;
+            z-index: 1;
+        }
+        .welcome h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: bold;
+        }
+        .welcome p {
+            font-size: 15px;
+            margin: 10px 0;
+        }
+        .welcome button {
+            background: #ff9800;
+            border: none;
+            padding: 10px 20px;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .welcome button:hover {
+            background: #e68900;
+        }
+
+        /* Quick Actions */
+        .section-title {
+            margin: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 0 15px;
+        }
+        .action-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .action-card img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 10px;
+        }
+        .action-card h3 {
+            font-size: 15px;
+            margin: 5px 0;
+            color: #2e7d32;
+        }
+
+        /* Daily Tip and Weather Card */
+        .tip-card, .weather-card {
+            background: #fff;
+            margin: 15px;
+            padding: 15px;
+            border-left: 6px solid #2e7d32;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+        .tip-card h3, .weather-card h3 {
+            margin: 0 0 8px;
+            color: #2e7d32;
+        }
+
+        /* Crop Info Section */
+        .crop-info-card {
+            background: #fff;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: none; /* Hide by default */
+        }
+        .crop-info-card h3 {
+            color: #1b5e20;
+            margin-top: 0;
+        }
+        .crop-info-card p {
+            font-size: 14px;
+        }
+
+        /* Knowledge and Disease Sections */
+        .knowledge-section, .disease-section, .market-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .knowledge-content, .disease-content, .market-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80%;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+        .knowledge-content h2, .disease-content h2, .market-content h2 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        .crop-list, .disease-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .crop-button, .disease-button {
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .crop-button:hover, .disease-button:hover {
+            background: #dcedc8;
+        }
+        .crop-details, .disease-details {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+        }
+        .crop-details h4, .disease-details h4 {
+            margin-top: 0;
+            color: #1b5e20;
+        }
+        .crop-details ul, .disease-details ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .crop-details li, .disease-details li {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        /* Recent Topics */
+        .recent {
+            margin: 20px 15px;
+        }
+        .topic {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .topic:hover {
+            background: #f1f8f2;
+        }
+        .topic span {
+            font-size: 12px;
+            color: #888;
+            display: block;
+        }
+
+        /* Chatbot */
+        .chatbot {
+            position: fixed;
+            bottom: 80px;
+            right: 15px;
+            width: 300px;
+            max-height: 400px;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+        .chatbot-header {
+            background: #2e7d32;
+            color: #fff;
+            padding: 12px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-header span {
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 13px;
+            background: #f9fdf9;
+        }
+        .message {
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .user-msg {
+            background: #c8e6c9;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .bot-msg {
+            background: #eeeeee;
+            align-self: flex-start;
+        }
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            font-size: 13px;
+        }
+        .chat-input button {
+            background: #2e7d32;
+            border: none;
+            color: #fff;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        .chat-buttons {
+            display: flex;
+            gap: 5px;
+            padding: 5px;
+            background: #f0f0f0;
+            border-top: 1px solid #ccc;
+        }
+        .chat-buttons button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #4CAF50;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 -1px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 999;
+        }
+        .bottom-nav div {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+        }
+        .bottom-nav .active {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🌾 KrishiSathi</h1>
+        <div class="header-right">
+            <div id="langSelector">🌐 EN</div>
+            🔔
+        </div>
+    </div>
+
+    <div class="welcome">
+        <h2 id="welcomeTitle">Welcome, Farmer!</h2>
+        <p id="welcomeText">Your digital farming assistant is here to help you grow better crops 🌱.</p>
+        <button onclick="toggleChat()" id="chatButton">💬 Chat Now</button>
+    </div>
+
+    <div class="tip-card" id="tipCard" style="display: block;">
+        <h3 id="tipTitle">🌱 Farming Tip of the Day</h3>
+        <p id="tipText"></p>
+    </div>
+    
+    <div class="weather-card" id="weatherCard">
+        <h3 id="weatherTitle">☀️ Weather Info</h3>
+        <p id="weatherText"></p>
+    </div>
+
+    <div class="section-title" id="quickTitle">⚡ Quick Actions</div>
+    <div class="quick-actions">
+        <div class="action-card" onclick="toggleChat()">
+            <img src="https://cdn-icons-png.flaticon.com/512/3076/3076649.png" alt="Ask">
+            <h3 id="askTitle">Ask Question</h3>
+        </div>
+        <div class="action-card" onclick="toggleDisease()">
+            <img src="https://cdn-icons-png.flaticon.com/512/765/765613.png" alt="Disease">
+            <h3 id="diseaseTitle">Crop Diseases</h3>
+        </div>
+        <div class="action-card" onclick="showWeather()">
+            <img src="https://cdn-icons-png.flaticon.com/512/1163/1163661.png" alt="Weather">
+            <h3 id="weatherNavTitle">Weather Info</h3>
+        </div>
+        <div class="action-card" onclick="showMarketPrices()">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135706.png" alt="Market">
+            <h3 id="marketTitle">Market Prices</h3>
+        </div>
+    </div>
+
+    <div class="crop-info-card" id="cropInfo" style="display: block;">
+        <h3 id="cropInfoTitle">Paddy (Rice)</h3>
+        <p id="cropInfoText"></p>
+        <div class="section-title" id="cropDiseaseTitle">Common Diseases</div>
+        <p id="cropDiseaseText"></p>
+    </div>
+
+    <div class="recent">
+        <h3 id="recentTitle">📰 Recent Topics</h3>
+        <div class="topic">
+            <div>
+                <strong id="topic1">Wheat Disease Management</strong>
+                <span id="topic1Time">2 hours ago</span>
+            </div>
+            ➡️
+        </div>
+        <div class="topic">
+            <div>
+                <strong id="topic2">Monsoon Preparation Tips</strong>
+                <span id="topic2Time">1 day ago</span>
+            </div>
+            ➡️
+        </div>
+    </div>
+
+    <div class="knowledge-section" id="knowledgeSection">
+        <div class="knowledge-content">
+            <span class="close-btn" onclick="toggleKnowledge()">✖️</span>
+            <h2 id="knowledgeTitle">Crop Cultivation Guide</h2>
+            <div class="crop-list" id="cropList"></div>
+            <div class="crop-details" id="knowledgeDetails">
+                <h4 id="knowledgeDetailsTitle">Select a crop to view details.</h4>
+                <div id="knowledgeDetailsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="disease-section" id="diseaseSection">
+        <div class="disease-content">
+            <span class="close-btn" onclick="toggleDisease()">✖️</span>
+            <h2 id="diseaseSectionTitle">Common Crop Diseases & Solutions</h2>
+            <div class="disease-list" id="diseaseList"></div>
+            <div class="disease-details" id="diseaseDetails">
+                <h4 id="diseaseDetailsTitle">Select a disease to view details.</h4>
+                <div id="diseaseDetailsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="market-section" id="marketSection">
+        <div class="market-content">
+            <span class="close-btn" onclick="hideMarketPrices()">✖️</span>
+            <h2 id="marketSectionTitle">💹 Live Market Prices</h2>
+            <p id="marketPricesText"></p>
+        </div>
+    </div>
+
+    <div class="chatbot" id="chatbot">
+        <div class="chatbot-header">
+            <span id="chatHeader">👩‍🌾 Krishi Chatbot</span>
+            <span onclick="toggleChat()">✖️</span>
+        </div>
+        <div class="chat-buttons">
+            <button onclick="handleCamera()">📸</button>
+            <button onclick="handleVoice()">🎤</button>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask something...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="active" id="homeNav" onclick="toggleMainContent('home')">🏠<br>Home</div>
+        <div onclick="toggleChat()" id="chatNav">💬<br>Chat</div>
+        <div id="knowledgeNav" onclick="toggleKnowledge()">📖<br>Knowledge</div>
+        <div id="diseaseNav" onclick="toggleDisease()">🦠<br>Diseases</div>
+        <div id="weatherNav" onclick="showWeather()">☀️<br>Weather</div>
+        <div id="pricesNav" onclick="showMarketPrices()">💹<br>Prices</div>
+    </div>
+
+    <script>
+        // Language Toggle
+        let currentLang = "EN";
+        const translations = {
+            EN: {
+                welcomeTitle: "Welcome, Farmer!",
+                welcomeText: "Your digital farming assistant is here to help you grow better crops 🌱.",
+                tipTitle: "🌱 Farming Tip of the Day",
+                weatherNavTitle: "Weather Info",
+                marketTitle: "Market Prices",
+                recentTitle: "📰 Recent Topics",
+                topic1: "Wheat Disease Management",
+                topic1Time: "2 hours ago",
+                topic2: "Monsoon Preparation Tips",
+                topic2Time: "1 day ago",
+                chatHeader: "👩‍🌾 Krishi Chatbot",
+                chatButton: "💬 Chat Now",
+                chatPlaceholder: "Ask something...",
+                botResponseWeather: "☀️ The weather in your location is sunny with a temperature of 28°C. Perfect for field work!",
+                botResponseCrop: "🌾 Paddy (Rice) is a staple crop. It requires a lot of water and a warm, humid climate.",
+                botResponsePrice: "💹 Tomato: ₹40/kg, Wheat: ₹25/kg.",
+                botResponseDefault: "🤖 I'm still learning 🌱, but I’ll try to help!",
+                cropInfoTitle: "Paddy (Rice)",
+                cropInfoText: "Paddy cultivation requires a hot and humid climate. It is grown in tropical and sub-tropical regions. It is a main crop of India and is sown in the rainy season.",
+                cropDiseaseTitle: "Common Diseases",
+                cropDiseaseText: "1. **Bacterial Blight:** Causes yellowing of leaves. 2. **Rice Blast:** Fungal disease causing spots on leaves and stems. 3. **Sheath Blight:** Affects the lower part of the plant, leading to wilting.",
+                quickTitle: "⚡ Quick Actions",
+                askTitle: "Ask Question",
+                diseaseTitle: "Crop Diseases",
+                weatherTitle: "☀️ Weather Info",
+                knowledgeTitle: "Crop Cultivation Guide",
+                knowledgeDetailsTitle: "Select a crop to view details.",
+                diseaseSectionTitle: "Common Crop Diseases & Solutions",
+                diseaseDetailsTitle: "Select a disease to view details.",
+                marketSectionTitle: "💹 Live Market Prices",
+                fertilizerSectionTitle: "Fertilizers for Quality",
+                fertilizerTip: "To improve crop quality and disease resistance, apply a balanced NPK (Nitrogen, Phosphorus, Potassium) fertilizer during the growing season. Micronutrients like Zinc and Boron are also crucial."
+            },
+            HI: {
+                welcomeTitle: "स्वागत है, किसान!",
+                welcomeText: "आपका डिजिटल कृषि सहायक यहां बेहतर फसल उगाने में मदद करने के लिए है 🌱।",
+                tipTitle: "🌱 आज का कृषि सुझाव",
+                weatherNavTitle: "मौसम जानकारी",
+                marketTitle: "बाजार मूल्य",
+                recentTitle: "📰 हालिया विषय",
+                topic1: "गेहूं रोग प्रबंधन",
+                topic1Time: "2 घंटे पहले",
+                topic2: "मानसून तैयारी सुझाव",
+                topic2Time: "1 दिन पहले",
+                chatHeader: "👩‍🌾 कृषि चैटबोट",
+                chatButton: "💬 चैट शुरू करें",
+                chatPlaceholder: "कुछ पूछें...",
+                botResponseWeather: "☀️ आपके स्थान पर मौसम 28°C तापमान के साथ धूपदार है। खेत के काम के लिए बिल्कुल सही!",
+                botResponseCrop: "🌾 धान (चावल) एक मुख्य फसल है। इसे बहुत अधिक पानी और गर्म, आर्द्र जलवायु की आवश्यकता होती है।",
+                botResponsePrice: "💹 टमाटर: ₹40/किग्रा, गेहूं: ₹25/किग्रा।",
+                botResponseDefault: "🤖 मैं अभी सीख रहा हूँ 🌱, लेकिन मदद करने की कोशिश करूंगा!",
+                cropInfoTitle: "धान (चावल)",
+                cropInfoText: "धान की खेती के लिए गर्म और आर्द्र जलवायु की आवश्यकता होती है। यह उष्णकटिबंधीय और उपोष्णकटिबंधीय क्षेत्रों में उगाया जाता है। यह भारत की एक मुख्य फसल है और इसे बरसात के मौसम में बोया जाता है।",
+                cropDiseaseTitle: "सामान्य रोग",
+                cropDiseaseText: "1. **बैक्टीरियल ब्लाइट:** पत्तियों के पीले पड़ने का कारण बनता है। 2. **राइस ब्लास्ट:** फफूंद जनित रोग जो पत्तियों और तनों पर धब्बे पैदा करता है। 3. **शीथ ब्लाइट:** पौधे के निचले हिस्से को प्रभावित करता है, जिससे मुरझाना होता है।",
+                quickTitle: "⚡ त्वरित क्रियाएँ",
+                askTitle: "प्रश्न पूछें",
+                diseaseTitle: "फसल रोग",
+                weatherTitle: "☀️ मौसम जानकारी",
+                knowledgeTitle: "फसलें उगाना सीखें",
+                knowledgeDetailsTitle: "विवरण देखने के लिए एक फसल चुनें।",
+                diseaseSectionTitle: "फसल रोग और समाधान",
+                diseaseDetailsTitle: "विवरण देखने के लिए एक रोग चुनें।",
+                marketSectionTitle: "💹 लाइव बाजार मूल्य",
+                fertilizerSectionTitle: "गुणवत्ता के लिए उर्वरक",
+                fertilizerTip: "फसल की गुणवत्ता और रोग प्रतिरोधक क्षमता में सुधार के लिए, बढ़ते मौसम के दौरान संतुलित NPK (नाइट्रोजन, फास्फोरस, पोटेशियम) उर्वरक का उपयोग करें। जिंक और बोरॉन जैसे सूक्ष्म पोषक तत्व भी महत्वपूर्ण हैं।"
+            },
+            ML: {
+                welcomeTitle: "കർഷകനേ, സ്വാഗതം!",
+                welcomeText: "മെച്ചപ്പെട്ട വിളകൾ വളർത്താൻ നിങ്ങളെ സഹായിക്കാൻ നിങ്ങളുടെ ഡിജിറ്റൽ കാർഷിക സഹായി ഇവിടെയുണ്ട് 🌱.",
+                tipTitle: "🌱 ഇന്നത്തെ കാർഷിക നുറുങ്ങ്",
+                weatherNavTitle: "കാലാവസ്ഥാ വിവരങ്ങൾ",
+                marketTitle: "വിപണി വിലകൾ",
+                recentTitle: "📰 സമീപകാല വിഷയങ്ങൾ",
+                topic1: "ഗോതമ്പ് രോഗം കൈകാര്യം ചെയ്യൽ",
+                topic1Time: "2 മണിക്കൂർ മുൻപ്",
+                topic2: "മൺസൂൺ തയ്യാറെടുപ്പ് നുറുങ്ങുകൾ",
+                topic2Time: "1 ദിവസം മുൻപ്",
+                chatHeader: "👩‍🌾 കൃഷി ചാറ്റ്ബോട്ട്",
+                chatButton: "💬 ഇപ്പോൾ ചാറ്റ് ചെയ്യുക",
+                chatPlaceholder: "എന്തെങ്കിലും ചോദിക്കൂ...",
+                botResponseWeather: "☀️ നിങ്ങളുടെ സ്ഥലത്തെ കാലാവസ്ഥ 28°C താപനിലയോടെ വെയിലുള്ളതാണ്. കൃഷിക്ക് അനുയോജ്യം!",
+                botResponseCrop: "🌾 നെല്ല് (അരി) ഒരു പ്രധാന വിളയാണ്. ഇതിന് ധാരാളം വെള്ളവും ചൂടുള്ളതും ഈർപ്പമുള്ളതുമായ കാലാവസ്ഥ ആവശ്യമാണ്.",
+                botResponsePrice: "💹 തക്കാളി: ₹40/kg, ഗോതമ്പ്: ₹25/kg.",
+                botResponseDefault: "🤖 ഞാൻ ഇപ്പോഴും പഠിച്ചുകൊണ്ടിരിക്കുകയാണ് 🌱, പക്ഷെ ഞാൻ സഹായിക്കാൻ ശ്രമിക്കാം!",
+                cropInfoTitle: "നെല്ല് (അരി)",
+                cropInfoText: "നെൽകൃഷിക്ക് ചൂടുള്ളതും ഈർപ്പമുള്ളതുമായ കാലാവസ്ഥ ആവശ്യമാണ്. ഇത് ഉഷ്ണമേഖലാ, ഉപോഷ്ണമേഖലാ പ്രദേശങ്ങളിൽ കൃഷി ചെയ്യുന്നു. ഇത് ഇന്ത്യയിലെ ഒരു പ്രധാന വിളയാണ്, ഇത് മഴക്കാലത്ത് വിതയ്ക്കുന്നു.",
+                cropDiseaseTitle: "സാധാരണ രോഗങ്ങൾ",
+                cropDiseaseText: "1. **ബാക്ടീരിയൽ ബ്ലൈറ്റ്:** ഇലകൾക്ക് മഞ്ഞനിറം ഉണ്ടാക്കുന്നു. 2. **റൈസ് ബ്ലൈസ്റ്റ്:** ഇലകളിലും തണ്ടുകളിലും പാടുകൾ ഉണ്ടാക്കുന്ന ഒരു ഫംഗസ് രോഗം. 3. **ഷീത്ത് ബ്ലൈറ്റ്:** ചെടിയുടെ താഴത്തെ ഭാഗത്തെ ബാധിക്കുന്നു, ഇത് വാട്ടത്തിന് കാരണമാകുന്നു.",
+                quickTitle: "⚡ വേഗത്തിലുള്ള പ്രവർത്തനങ്ങൾ",
+                askTitle: "ചോദ്യം ചോദിക്കുക",
+                diseaseTitle: "വിള രോഗങ്ങൾ",
+                weatherTitle: "☀️ കാലാവസ്ഥാ വിവരങ്ങൾ",
+                knowledgeTitle: "വിള കൃഷി മാർഗ്ഗദർശി",
+                knowledgeDetailsTitle: "വിവരങ്ങൾ കാണാൻ ഒരു വിള തിരഞ്ഞെടുക്കുക.",
+                diseaseSectionTitle: "വിള രോഗങ്ങളും പരിഹാരങ്ങളും",
+                diseaseDetailsTitle: "വിവരങ്ങൾ കാണാൻ ഒരു രോഗം തിരഞ്ഞെടുക്കുക.",
+                marketSectionTitle: "💹 തത്സമയ വിപണി വിലകൾ",
+                fertilizerSectionTitle: "ഗുണനിലവാരത്തിനുള്ള വളങ്ങൾ",
+                fertilizerTip: "വിളകളുടെ ഗുണനിലവാരവും രോഗപ്രതിരോധശേഷിയും മെച്ചപ്പെടുത്താൻ, വളരുന്ന സീസണിൽ NPK (നൈട്രജൻ, ഫോസ്ഫറസ്, പൊട്ടാസ്യം) വളം ഉപയോഗിക്കുക. സിങ്ക്, ബോറോൺ പോലുള്ള സൂക്ഷ്മ പോഷകങ്ങളും വളരെ പ്രധാനമാണ്."
+            }
+        };
+
+        // Crop Data for Knowledge Section
+        const cropsData = {
+            EN: {
+                "Paddy (Rice)": {
+                    cultivation: "Sowing in June-July, harvesting in Oct-Nov. Needs hot and humid climate with heavy rainfall. Requires well-drained fertile clayey soil. Field preparation includes plowing and leveling.",
+                    diseases: "1. **Rice Blast:** A fungal disease causing diamond-shaped spots on leaves. 2. **Bacterial Blight:** Leads to yellowing of leaves and wilting.",
+                    timing: "Kharif crop, planted during monsoon season."
+                },
+                "Wheat": {
+                    cultivation: "Sowing in Oct-Nov, harvesting in March-April. Requires cool climate and moderate rainfall. Best grown in loamy soil.",
+                    diseases: "1. **Rust:** Fungal disease causing reddish-brown spots on leaves and stems. 2. **Powdery Mildew:** White, powdery spots on leaves.",
+                    timing: "Rabi crop, planted in winter."
+                },
+                "Maize (Corn)": {
+                    cultivation: "Sowing in June-July. Needs moderate temperature and rainfall. Grows well in alluvial soil. Requires good sunlight.",
+                    diseases: "1. **Corn Smut:** Fungal disease causing large galls on plants. 2. **Northern Corn Leaf Blight:** Long, elliptical lesions on leaves.",
+                    timing: "Kharif crop, planted in monsoon season."
+                },
+                "Tomato": {
+                    cultivation: "Can be grown year-round in many regions. Requires well-drained soil, full sun, and regular watering. Use stakes or cages for support.",
+                    diseases: "1. **Early Blight:** Causes brown spots on lower leaves. 2. **Blossom End Rot:** Dark, sunken spots on the bottom of the fruit.",
+                    timing: "Can be grown in multiple seasons (Kharif, Rabi, Zaid)."
+                },
+                "Potato": {
+                    cultivation: "Sowing in Oct-Nov. Prefers a cool climate and loamy soil. Requires earthing up to protect tubers from sunlight.",
+                    diseases: "1. **Late Blight:** A fungus-like disease that causes rapid wilting and rot. 2. **Scab:** Causes rough, scabby lesions on the potato surface.",
+                    timing: "Rabi crop, planted in winter."
+                },
+                "Onion": {
+                    cultivation: "Sowing in Oct-Nov. Prefers well-drained sandy loam soil. Requires a long day length for bulb formation. Harvest when leaves start to turn yellow.",
+                    diseases: "1. **Downy Mildew:** Fungal disease causing pale spots and fuzzy growth. 2. **Onion Thrips:** Small insects that feed on leaves, causing silver streaks.",
+                    timing: "Rabi crop, planted in winter."
+                },
+                "Cotton": {
+                    cultivation: "Sowing in May-July. Requires a warm climate and black soil. Needs at least 210 frost-free days.",
+                    diseases: "1. **Bollworm:** A caterpillar that bores into and feeds on cotton bolls. 2. **Bacterial Blight:** Causes angular leaf spots and boll rot.",
+                    timing: "Kharif crop, planted in monsoon season."
+                },
+                "Sugarcane": {
+                    cultivation: "Planting in Feb-April. Requires hot and humid climate and fertile soil. It is a long duration crop, taking about a year to mature.",
+                    diseases: "1. **Red Rot:** A fungal disease causing reddening of internal stem tissue. 2. **Smut:** Causes a black, whip-like structure to emerge from the top of the stalk.",
+                    timing: "Planted in spring."
+                },
+                "Tea": {
+                    cultivation: "Grown on slopes in hilly regions. Requires a hot, humid climate, deep and fertile well-drained soil, and frequent showers.",
+                    diseases: "1. **Blister Blight:** Fungal disease causing blisters on young leaves. 2. **Red Rust:** Algal disease causing reddish spots on leaves and stems.",
+                    timing: "Grown year-round, harvesting (plucking) is a continuous process."
+                },
+                "Coffee": {
+                    cultivation: "Requires hot and humid climate with well-drained loamy soil. Grown on hillsides in southern India.",
+                    diseases: "1. **Coffee Rust:** A fungal disease that causes yellow spots on leaves. 2. **Berry Borer:** A beetle that bores into coffee berries.",
+                    timing: "Grown year-round, with harvesting in winter."
+                }
+            },
+            HI: {
+                "धान (चावल)": {
+                    cultivation: "जून-जुलाई में बुवाई, अक्टूबर-नवंबर में कटाई। इसे गर्म और आर्द्र जलवायु, भारी वर्षा और अच्छी जल निकासी वाली उपजाऊ मिट्टी की आवश्यकता होती है। खेत की तैयारी में जुताई और समतलीकरण शामिल है।",
+                    diseases: "1. **राइस ब्लास्ट:** एक फंगल रोग जो पत्तियों पर हीरे के आकार के धब्बे पैदा करता है। 2. **बैक्टीरियल ब्लाइट:** पत्तियों का पीला पड़ना और मुरझाना।",
+                    timing: "खरीफ फसल, मानसून के मौसम में बोई जाती है।"
+                },
+                "गेहूं": {
+                    cultivation: "अक्टूबर-नवंबर में बुवाई, मार्च-अप्रैल में कटाई। ठंडी जलवायु और मध्यम वर्षा की आवश्यकता होती है। दोमट मिट्टी में सबसे अच्छा उगता है।",
+                    diseases: "1. **रतुआ:** फंगल रोग जो पत्तियों और तनों पर लाल-भूरे धब्बे पैदा करता है। 2. **पाउडरी फफूंदी:** पत्तियों पर सफेद, पाउडर जैसे धब्बे।",
+                    timing: "रबी फसल, सर्दियों में बोई जाती है।"
+                },
+                "मक्का": {
+                    cultivation: "जून-जुलाई में बुवाई। मध्यम तापमान और वर्षा की आवश्यकता होती है। जलोढ़ मिट्टी में अच्छी तरह से उगता है। अच्छी धूप की आवश्यकता होती है।",
+                    diseases: "1. **कॉर्न स्मट:** फंगल रोग जो पौधों पर बड़े गोल गांठें पैदा करता है। 2. **नॉर्दर्न कॉर्न लीफ ब्लाइट:** पत्तियों पर लंबे, अंडाकार घाव।",
+                    timing: "खरीफ फसल, मानसून के मौसम में बोई जाती है।"
+                },
+                "टमाटर": {
+                    cultivation: "कई क्षेत्रों में साल भर उगाया जा सकता है। अच्छी जल निकासी वाली मिट्टी, पूरी धूप और नियमित पानी की आवश्यकता होती है। सहारे के लिए खंभे या पिंजरे का उपयोग करें।",
+                    diseases: "1. **अर्ली ब्लाइट:** निचली पत्तियों पर भूरे धब्बे पैदा करता है। 2. **ब्लॉसम एंड रोट:** फल के निचले हिस्से पर काले, धंसे हुए धब्बे।",
+                    timing: "कई मौसमों में उगाया जा सकता है (खरीफ, रबी, जायद)।"
+                },
+                "आलू": {
+                    cultivation: "अक्टूबर-नवंबर में बुवाई। ठंडी जलवायु और दोमट मिट्टी पसंद करता है। कंदों को धूप से बचाने के लिए मिट्टी चढ़ाने की आवश्यकता होती है।",
+                    diseases: "1. **लेट ब्लाइट:** एक फंगस जैसा रोग जो तेजी से मुरझाने और सड़ने का कारण बनता है। 2. **पपड़ी:** आलू की सतह पर खुरदुरे, पपड़ीदार घाव पैदा करता है।",
+                    timing: "रबी फसल, सर्दियों में बोई जाती है।"
+                },
+                "प्याज": {
+                    cultivation: "अक्टूबर-नवंबर में बुवाई। अच्छी जल निकासी वाली रेतीली दोमट मिट्टी पसंद करता है। बल्ब बनने के लिए लंबे दिन की अवधि की आवश्यकता होती है। जब पत्तियां पीली होने लगें तो कटाई करें।",
+                    diseases: "1. **डाउनी मिल्ड्यू:** फंगल रोग जो पीले धब्बे और फफूंदी जैसी वृद्धि का कारण बनता है। 2. **प्याज थ्रिप्स:** छोटे कीड़े जो पत्तियों पर फ़ीड करते हैं, जिससे चांदी की धारियाँ बनती हैं।",
+                    timing: "रबी फसल, सर्दियों में बोई जाती है।"
+                },
+                "कपास": {
+                    cultivation: "मई-जुलाई में बुवाई। गर्म जलवायु और काली मिट्टी की आवश्यकता होती है। इसे कम से कम 210 पाला-मुक्त दिनों की आवश्यकता होती है।",
+                    diseases: "1. **बालवर्म:** एक इल्ली जो कपास के गांठों में घुसकर खाती है। 2. **बैक्टीरियल ब्लाइट:** पत्तियों पर कोणीय धब्बे और गांठों का सड़ना।",
+                    timing: "खरीफ फसल, मानसून के मौसम में बोई जाती है।"
+                },
+                "गन्ना": {
+                    cultivation: "फरवरी-अप्रैल में रोपण। गर्म और आर्द्र जलवायु और उपजाऊ मिट्टी की आवश्यकता होती है। यह एक लंबी अवधि की फसल है, जिसे परिपक्व होने में लगभग एक वर्ष लगता है।",
+                    diseases: "1. **रेड रॉट:** एक फंगल रोग जो आंतरिक तने के ऊतक के लाल होने का कारण बनता है। 2. **स्मट:** डंठल के शीर्ष से एक काला, चाबुक जैसा ढांचा निकलता है।",
+                    timing: "बसंत में बोया जाता है।"
+                },
+                "चाय": {
+                    cultivation: "पहाड़ी क्षेत्रों में ढलानों पर उगाई जाती है। इसे गर्म, आर्द्र जलवायु, गहरी और उपजाऊ अच्छी जल निकासी वाली मिट्टी और लगातार बौछारों की आवश्यकता होती है।",
+                    diseases: "1. **छाला ब्लाइट:** युवा पत्तियों पर छाले पैदा करने वाला फंगल रोग। 2. **रेड रस्ट:** पत्तियों और तनों पर लाल धब्बे पैदा करने वाला शैवाल रोग।",
+                    timing: "साल भर उगाया जाता है, कटाई (पत्तियों को तोड़ना) एक सतत प्रक्रिया है।"
+                },
+                "कॉफी": {
+                    cultivation: "अच्छी जल निकासी वाली दोमट मिट्टी के साथ गर्म और आर्द्र जलवायु की आवश्यकता होती है। दक्षिण भारत में पहाड़ियों पर उगाई जाती है।",
+                    diseases: "1. **कॉफी रतुआ:** पत्तियों पर पीले धब्बे पैदा करने वाला एक फंगल रोग। 2. **बेरी बोरर:** एक बीटल जो कॉफी जामुन में घुसती है।",
+                    timing: "साल भर उगाया जाता है, सर्दियों में कटाई होती है।"
+                }
+            },
+            ML: {
+                welcomeTitle: "കർഷകനേ, സ്വാഗതം!",
+                welcomeText: "മെച്ചപ്പെട്ട വിളകൾ വളർത്താൻ നിങ്ങളെ സഹായിക്കാൻ നിങ്ങളുടെ ഡിജിറ്റൽ കാർഷിക സഹായി ഇവിടെയുണ്ട് 🌱.",
+                tipTitle: "🌱 ഇന്നത്തെ കാർഷിക നുറുങ്ങ്",
+                weatherNavTitle: "കാലാവസ്ഥാ വിവരങ്ങൾ",
+                marketTitle: "വിപണി വിലകൾ",
+                recentTitle: "📰 സമീപകാല വിഷയങ്ങൾ",
+                topic1: "ഗോതമ്പ് രോഗം കൈകാര്യം ചെയ്യൽ",
+                topic1Time: "2 മണിക്കൂർ മുൻപ്",
+                topic2: "മൺസൂൺ തയ്യാറെടുപ്പ് നുറുങ്ങുകൾ",
+                topic2Time: "1 ദിവസം മുൻപ്",
+                chatHeader: "👩‍🌾 കൃഷി ചാറ്റ്ബോട്ട്",
+                chatButton: "💬 ഇപ്പോൾ ചാറ്റ് ചെയ്യുക",
+                chatPlaceholder: "എന്തെങ്കിലും ചോദിക്കൂ...",
+                botResponseWeather: "☀️ നിങ്ങളുടെ സ്ഥലത്തെ കാലാവസ്ഥ 28°C താപനിലയോടെ വെയിലുള്ളതാണ്. കൃഷിക്ക് അനുയോജ്യം!",
+                botResponseCrop: "🌾 നെല്ല് (അരി) ഒരു പ്രധാന വിളയാണ്. ഇതിന് ധാരാളം വെള്ളവും ചൂടുള്ളതും ഈർപ്പമുള്ളതുമായ കാലാവസ്ഥ ആവശ്യമാണ്.",
+                botResponsePrice: "💹 തക്കാളി: ₹40/kg, ഗോതമ്പ്: ₹25/kg.",
+                botResponseDefault: "🤖 ഞാൻ ഇപ്പോഴും പഠിച്ചുകൊണ്ടിരിക്കുകയാണ് 🌱, പക്ഷെ ഞാൻ സഹായിക്കാൻ ശ്രമിക്കാം!",
+                cropInfoTitle: "നെല്ല് (അരി)",
+                cropInfoText: "നെൽകൃഷിക്ക് ചൂടുള്ളതും ഈർപ്പമുള്ളതുമായ കാലാവസ്ഥ ആവശ്യമാണ്. ഇത് ഉഷ്ണമേഖലാ, ഉപോഷ്ണമേഖലാ പ്രദേശങ്ങളിൽ കൃഷി ചെയ്യുന്നു. ഇത് ഇന്ത്യയിലെ ഒരു പ്രധാന വിളയാണ്, ഇത് മഴക്കാലത്ത് വിതയ്ക്കുന്നു.",
+                cropDiseaseTitle: "സാധാരണ രോഗങ്ങൾ",
+                cropDiseaseText: "1. **ബാക്ടീരിയൽ ബ്ലൈറ്റ്:** ഇലകൾക്ക് മഞ്ഞനിറം ഉണ്ടാക്കുന്നു. 2. **റൈസ് ബ്ലൈസ്റ്റ്:** ഇലകളിലും തണ്ടുകളിലും പാടുകൾ ഉണ്ടാക്കുന്ന ഒരു ഫംഗസ് രോഗം. 3. **ഷീത്ത് ബ്ലൈറ്റ്:** ചെടിയുടെ താഴത്തെ ഭാഗത്തെ ബാധിക്കുന്നു, ഇത് വാട്ടത്തിന് കാരണമാകുന്നു.",
+                quickTitle: "⚡ വേഗത്തിലുള്ള പ്രവർത്തനങ്ങൾ",
+                askTitle: "ചോദ്യം ചോദിക്കുക",
+                diseaseTitle: "വിള രോഗങ്ങൾ",
+                weatherTitle: "☀️ കാലാവസ്ഥാ വിവരങ്ങൾ",
+                knowledgeTitle: "വിള കൃഷി മാർഗ്ഗദർശി",
+                knowledgeDetailsTitle: "വിവരങ്ങൾ കാണാൻ ഒരു വിള തിരഞ്ഞെടുക്കുക.",
+                diseaseSectionTitle: "വിള രോഗങ്ങളും പരിഹാരങ്ങളും",
+                diseaseDetailsTitle: "വിവരങ്ങൾ കാണാൻ ഒരു രോഗം തിരഞ്ഞെടുക്കുക.",
+                marketSectionTitle: "💹 തത്സമയ വിപണി വിലകൾ",
+                fertilizerSectionTitle: "ഗുണനിലവാരത്തിനുള്ള വളങ്ങൾ",
+                fertilizerTip: "വിളകളുടെ ഗുണനിലവാരവും രോഗപ്രതിരോധശേഷിയും മെച്ചപ്പെടുത്താൻ, വളരുന്ന സീസണിൽ NPK (നൈട്രജൻ, ഫോസ്ഫറസ്, പൊട്ടാസ്യം) വളം ഉപയോഗിക്കുക. സിങ്ക്, ബോറോൺ പോലുള്ള സൂക്ഷ്മ പോഷകങ്ങളും വളരെ പ്രധാനമാണ്."
+            }
+        };
+
+        // Market Prices Section
+        const marketPrices = {
+            EN: {
+                title: "💹 Live Market Prices",
+                prices: [
+                    { crop: "Paddy (Rice)", price: "₹2,183/quintal" },
+                    { crop: "Wheat", price: "₹2,275/quintal" },
+                    { crop: "Maize", price: "₹2,090/quintal" },
+                    { crop: "Potato", price: "₹1,800-₹2,500/quintal" },
+                    { crop: "Tomato", price: "₹2,500-₹3,500/quintal" },
+                    { crop: "Onion", price: "₹2,000-₹3,000/quintal" },
+                    { crop: "Cotton", price: "₹6,620/quintal" },
+                    { crop: "Sugarcane", price: "₹315/quintal" },
+                    { crop: "Tur (Arhar)", price: "₹7,000/quintal" },
+                    { crop: "Moong", price: "₹8,558/quintal" }
+                ]
+            },
+            HI: {
+                title: "💹 लाइव बाजार मूल्य",
+                prices: [
+                    { crop: "धान (चावल)", price: "₹2,183/क्विंटल" },
+                    { crop: "गेहूं", price: "₹2,275/क्विंटल" },
+                    { crop: "मक्का", price: "₹2,090/क्विंटल" },
+                    { crop: "आलू", price: "₹1,800-₹2,500/क्विंटल" },
+                    { crop: "टमाटर", price: "₹2,500-₹3,500/क्विंटल" },
+                    { crop: "प्याज", price: "₹2,000-₹3,000/क्विंटल" },
+                    { crop: "कपास", price: "₹6,620/क्विंटल" },
+                    { crop: "गन्ना", price: "₹315/क्विंटल" },
+                    { crop: "तूर (अरहर)", price: "₹7,000/क्विंटल" },
+                    { crop: "मूंग", price: "₹8,558/क्विंटल" }
+                ]
+            },
+            ML: {
+                title: "💹 തത്സമയ വിപണി വിലകൾ",
+                prices: [
+                    { crop: "നെല്ല് (അരി)", price: "₹2,183/ക്വിന്റൽ" },
+                    { crop: "ഗോതമ്പ്", price: "₹2,275/ക്വിന്റൽ" },
+                    { crop: "ചോളം", price: "₹2,090/ക്വിന്റൽ" },
+                    { crop: "ഉരുളക്കിഴങ്ങ്", price: "₹1,800-₹2,500/ക്വിന്റൽ" },
+                    { crop: "തക്കാളി", price: "₹2,500-₹3,500/ക്വിന്റൽ" },
+                    { crop: "സവാള", price: "₹2,000-₹3,000/ക്വിന്റൽ" },
+                    { crop: "പരുത്തി", price: "₹6,620/ക്വിന്റൽ" },
+                    { crop: "കരിമ്പ്", price: "₹315/ക്വിന്റൽ" },
+                    { crop: "തുവർ (അരഹർ)", price: "₹7,000/ക്വിന്റൽ" },
+                    { crop: "ചെറുപയർ", price: "₹8,558/ക്വിന്റൽ" }
+                ]
+            }
+        };
+
+        const dailyTips = {
+            EN: [
+                "Ensure your soil has proper drainage to prevent waterlogging, which can cause root rot. Adding organic matter helps improve soil structure.",
+                "Inspect your crops regularly for early signs of pests or diseases. Early detection is key to effective management.",
+                "For better yield, use a balanced NPK fertilizer during the main growing phase of your crop. Follow recommended application rates.",
+                "Water your plants in the morning or evening to reduce water loss due to evaporation. This ensures the water reaches the roots."
+            ],
+            HI: [
+                "जड़ों की सड़न को रोकने के लिए अपनी मिट्टी में उचित जल निकासी सुनिश्चित करें। जैविक पदार्थ मिलाने से मिट्टी की संरचना में सुधार होता है।",
+                "फसलों में कीटों या बीमारियों के शुरुआती लक्षणों के लिए नियमित रूप से निरीक्षण करें। शुरुआती पहचान प्रभावी प्रबंधन की कुंजी है।",
+                "बेहतर उपज के लिए, अपनी फसल के मुख्य विकास चरण के दौरान संतुलित NPK उर्वरक का उपयोग करें। अनुशंसित मात्रा का पालन करें।",
+                "वाष्पीकरण के कारण पानी की कमी को कम करने के लिए सुबह या शाम को अपने पौधों को पानी दें। यह सुनिश्चित करता है कि पानी जड़ों तक पहुंचे।"
+            ],
+            ML: [
+                "ചെടിയുടെ വേരുകൾ അഴുകിപ്പോകുന്നത് തടയാൻ മണ്ണിൽ നല്ല നീർവാർച്ച ഉണ്ടെന്ന് ഉറപ്പാക്കുക. ജൈവവളം ചേർക്കുന്നത് മണ്ണിന്റെ ഘടന മെച്ചപ്പെടുത്താൻ സഹായിക്കും.",
+                "വിളകളിൽ കീടങ്ങളെയോ രോഗങ്ങളെയോ കണ്ടെത്താൻ പതിവായി പരിശോധിക്കുക. നേരത്തെയുള്ള കണ്ടെത്തൽ ഫലപ്രദമായ പരിപാലനത്തിന് നിർണായകമാണ്.",
+                "നല്ല വിളവിന്, നിങ്ങളുടെ വിളയുടെ പ്രധാന വളർച്ചാ ഘട്ടത്തിൽ സമീകൃത NPK വളം ഉപയോഗിക്കുക. ശുപാർശ ചെയ്യുന്ന അളവ് പാലിക്കുക.",
+                "ബാഷ്പീകരണം കാരണം ജലനഷ്ടം കുറയ്ക്കുന്നതിന് രാവിലെ അല്ലെങ്കിൽ വൈകുന്നേരം ചെടികൾക്ക് വെള്ളം ഒഴിക്കുക. ഇത് വെള്ളം വേരുകളിൽ എത്തുന്നു എന്ന് ഉറപ്പാക്കുന്നു."
+            ]
+        };
+
+        const diseaseData = {
+            EN: {
+                "Rice Blast": {
+                    solution: "Apply fungicides containing Tricyclazole or Carbendazim. Practice proper field sanitation and use resistant varieties.",
+                    symptoms: "Diamond-shaped lesions on leaves, stems, and panicles. Can cause yield loss up to 100%."
+                },
+                "Bacterial Blight (Rice)": {
+                    solution: "Use disease-free seeds. Avoid excessive nitrogen fertilizer. Spray Streptomycin sulfate + Tetracycline combination.",
+                    symptoms: "Yellowish streaks on leaves that turn grayish-white. Leads to wilting of the whole plant."
+                },
+                "Late Blight (Potato)": {
+                    solution: "Apply Mancozeb or Copper Oxychloride fungicides. Ensure good ventilation and avoid overhead irrigation. Remove and destroy infected plant debris.",
+                    symptoms: "Brown or black lesions on leaves and stems, often with a white moldy growth. Causes rapid wilting and tuber rot."
+                }
+            },
+            HI: {
+                "राइस ब्लास्ट": {
+                    solution: "ट्राइसाइक्लाज़ोल या कार्बेन्डाजिम युक्त कवकनाशकों का उपयोग करें। उचित खेत स्वच्छता का पालन करें और प्रतिरोधी किस्मों का उपयोग करें।",
+                    symptoms: "पत्तियों, तनों और बाली पर हीरे के आकार के घाव। 100% तक उपज का नुकसान हो सकता है।"
+                },
+                "बैक्टीरियल ब्लाइट (धान)": {
+                    solution: "रोग-मुक्त बीजों का उपयोग करें। अत्यधिक नाइट्रोजन उर्वरक से बचें। स्ट्रेप्टोमाइसिन सल्फेट + टेट्रासाइक्लिन के संयोजन का छिड़काव करें।",
+                    symptoms: "पत्तियों पर पीले रंग की धारियाँ जो भूरे-सफेद हो जाती हैं। पूरे पौधे के मुरझाने का कारण बनता है।"
+                },
+                "लेट ब्लाइट (आलू)": {
+                    solution: "मैनकोजेब या कॉपर ऑक्सीक्लोराइड कवकनाशकों का उपयोग करें। अच्छी हवादारता सुनिश्चित करें और ऊपर से सिंचाई से बचें। संक्रमित पौधों के मलबे को हटाकर नष्ट कर दें।",
+                    symptoms: "पत्तियों और तनों पर भूरे या काले घाव, अक्सर एक सफेद फफूंदी जैसी वृद्धि के साथ। तेजी से मुरझाने और कंदों के सड़ने का कारण बनता है।"
+                }
+            },
+            ML: {
+                "റൈസ് ബ്ലൈസ്റ്റ്": {
+                    solution: "ട്രൈസൈക്ലാസോൾ അല്ലെങ്കിൽ കാർബെൻഡാസിം അടങ്ങിയ കുമിൾനാശിനികൾ ഉപയോഗിക്കുക. കൃഷിയിടത്തിൽ ശുചിത്വം പാലിക്കുകയും രോഗപ്രതിരോധശേഷിയുള്ള ഇനങ്ങൾ ഉപയോഗിക്കുകയും ചെയ്യുക.",
+                    symptoms: "ഇലകളിലും തണ്ടുകളിലും വജ്രാകൃതിയിലുള്ള പാടുകൾ. 100% വരെ വിളനഷ്ടം സംഭവിക്കാം."
+                },
+                "ബാക്ടീരിയൽ ബ്ലൈറ്റ് (നെല്ല്)": {
+                    solution: "രോഗമില്ലാത്ത വിത്തുകൾ ഉപയോഗിക്കുക. അമിതമായി നൈട്രജൻ വളം ഒഴിവാക്കുക. സ്ട്രെപ്റ്റോമൈസിൻ സൾഫേറ്റ് + ടെട്രാസൈക്ലിൻ മിശ്രിതം തളിക്കുക.",
+                    symptoms: "ഇലകളിൽ മഞ്ഞ കലർന്ന വരകൾ, അത് ചാരനിറം കലർന്ന വെളുത്തതായി മാറും. ഇത് മുഴുവൻ ചെടിയെയും വാട്ടത്തിലേക്ക് നയിക്കുന്നു."
+                },
+                "ലേറ്റ് ബ്ലൈറ്റ് (ഉരുളക്കിഴങ്ങ്)": {
+                    solution: "മാങ്കോസെബ് അല്ലെങ്കിൽ കോപ്പർ ഓക്സിക്ലോറൈഡ് കുമിൾനാശിനികൾ ഉപയോഗിക്കുക. നല്ല വായുസഞ്ചാരം ഉറപ്പാക്കുക, തലവഴി നനയ്ക്കുന്നത് ഒഴിവാക്കുക. രോഗം ബാധിച്ച സസ്യഭാഗങ്ങൾ നീക്കം ചെയ്ത് നശിപ്പിക്കുക.",
+                    symptoms: "ഇലകളിലും തണ്ടുകളിലും തവിട്ടുനിറത്തിലോ കറുത്തതോ ആയ പാടുകൾ, കൂടെ വെളുത്ത പൂപ്പൽ വളർച്ചയും കാണാം. ഇത് അതിവേഗം വാട്ടത്തിനും കിഴങ്ങ് അഴുകുന്നതിനും കാരണമാകുന്നു."
+                }
+            }
+        };
+
+        const tipTextElement = document.getElementById("tipText");
+        const marketSection = document.getElementById("marketSection");
+        const marketPricesText = document.getElementById("marketPricesText");
+
+        // Function to update content based on language
+        function updateContent() {
+            const lang = currentLang;
+            const t = translations[lang];
+
+            document.getElementById("welcomeTitle").textContent = t.welcomeTitle;
+            document.getElementById("welcomeText").textContent = t.welcomeText;
+            document.getElementById("tipTitle").textContent = t.tipTitle;
+            document.getElementById("weatherNavTitle").textContent = t.weatherNavTitle;
+            document.getElementById("marketTitle").textContent = t.marketTitle;
+            document.getElementById("recentTitle").textContent = t.recentTitle;
+            document.getElementById("topic1").textContent = t.topic1;
+            document.getElementById("topic1Time").textContent = t.topic1Time;
+            document.getElementById("topic2").textContent = t.topic2;
+            document.getElementById("topic2Time").textContent = t.topic2Time;
+            document.getElementById("chatHeader").textContent = t.chatHeader;
+            document.getElementById("chatButton").textContent = t.chatButton;
+            document.getElementById("askTitle").textContent = t.askTitle;
+            document.getElementById("diseaseTitle").textContent = t.diseaseTitle;
+            document.getElementById("weatherTitle").textContent = t.weatherTitle;
+            document.getElementById("knowledgeTitle").textContent = t.knowledgeTitle;
+            document.getElementById("knowledgeDetailsTitle").textContent = t.knowledgeDetailsTitle;
+            document.getElementById("diseaseSectionTitle").textContent = t.diseaseSectionTitle;
+            document.getElementById("diseaseDetailsTitle").textContent = t.diseaseDetailsTitle;
+            document.getElementById("marketSectionTitle").textContent = marketPrices[lang].title;
+
+            // Update crop and disease details based on language
+            const cropInfoTitleElement = document.getElementById("cropInfoTitle");
+            const cropInfoTextElement = document.getElementById("cropInfoText");
+            const cropDiseaseTitleElement = document.getElementById("cropDiseaseTitle");
+            const cropDiseaseTextElement = document.getElementById("cropDiseaseText");
+
+            if (lang === 'EN') {
+                cropInfoTitleElement.textContent = translations.EN.cropInfoTitle;
+                cropInfoTextElement.textContent = translations.EN.cropInfoText;
+                cropDiseaseTitleElement.textContent = translations.EN.cropDiseaseTitle;
+                cropDiseaseTextElement.innerHTML = translations.EN.cropDiseaseText;
+            } else if (lang === 'HI') {
+                cropInfoTitleElement.textContent = translations.HI.cropInfoTitle;
+                cropInfoTextElement.textContent = translations.HI.cropInfoText;
+                cropDiseaseTitleElement.textContent = translations.HI.cropDiseaseTitle;
+                cropDiseaseTextElement.innerHTML = translations.HI.cropDiseaseText;
+            } else if (lang === 'ML') {
+                cropInfoTitleElement.textContent = translations.ML.cropInfoTitle;
+                cropInfoTextElement.textContent = translations.ML.cropInfoText;
+                cropDiseaseTitleElement.textContent = translations.ML.cropDiseaseTitle;
+                cropDiseaseTextElement.innerHTML = translations.ML.cropDiseaseText;
+            }
+
+            // Update daily tip
+            const tips = dailyTips[lang];
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            tipTextElement.textContent = randomTip;
+
+            // Populate Knowledge section with crop buttons
+            const cropListDiv = document.getElementById("cropList");
+            cropListDiv.innerHTML = ''; // Clear previous buttons
+            for (const crop in cropsData[lang]) {
+                const button = document.createElement("button");
+                button.textContent = crop;
+                button.className = "crop-button";
+                button.onclick = () => showKnowledgeDetails(crop);
+                cropListDiv.appendChild(button);
+            }
+
+            // Populate Disease section with disease buttons
+            const diseaseListDiv = document.getElementById("diseaseList");
+            diseaseListDiv.innerHTML = ''; // Clear previous buttons
+            for (const disease in diseaseData[lang]) {
+                const button = document.createElement("button");
+                button.textContent = disease;
+                button.className = "disease-button";
+                button.onclick = () => showDiseaseDetails(disease);
+                diseaseListDiv.appendChild(button);
+            }
+        }
+
+        // Initialize with default language
+        updateContent();
+
+        // Language toggle functionality
+        document.getElementById("langSelector").addEventListener("click", () => {
+            if (currentLang === "EN") {
+                currentLang = "HI";
+                document.getElementById("langSelector").textContent = "🌐 HI";
+            } else if (currentLang === "HI") {
+                currentLang = "ML";
+                document.getElementById("langSelector").textContent = "🌐 ML";
+            } else {
+                currentLang = "EN";
+                document.getElementById("langSelector").textContent = "🌐 EN";
+            }
+            updateContent();
+        });
+
+        // Toggle Chatbot
+        function toggleChat() {
+            const chatbot = document.getElementById("chatbot");
+            chatbot.style.display = chatbot.style.display === "flex" ? "none" : "flex";
+        }
+
+        // Toggle Knowledge Section
+        function toggleKnowledge() {
+            const knowledgeSection = document.getElementById("knowledgeSection");
+            knowledgeSection.style.display = knowledgeSection.style.display === "flex" ? "none" : "flex";
+        }
+
+        // Toggle Disease Section
+        function toggleDisease() {
+            const diseaseSection = document.getElementById("diseaseSection");
+            diseaseSection.style.display = diseaseSection.style.display === "flex" ? "none" : "flex";
+        }
+        
+        // Show Weather Section
+        function showWeather() {
+            const weatherCard = document.getElementById("weatherCard");
+            weatherCard.style.display = "block";
+            // For now, hardcoded weather info. In a real app, this would be dynamic.
+            document.getElementById("weatherText").textContent = translations[currentLang].botResponseWeather.substring(2);
+        }
+
+        // Show Market Prices Section
+        function showMarketPrices() {
+            const prices = marketPrices[currentLang].prices;
+            let pricesHtml = "<ul>";
+            prices.forEach(item => {
+                pricesHtml += `<li><strong>${item.crop}:</strong> ${item.price}</li>`;
+            });
+            pricesHtml += "</ul>";
+            marketPricesText.innerHTML = pricesHtml;
+            marketSection.style.display = "flex";
+        }
+
+        // Hide Market Prices Section
+        function hideMarketPrices() {
+            marketSection.style.display = "none";
+        }
+
+        // Show Crop details in Knowledge section
+        function showKnowledgeDetails(crop) {
+            const detailsDiv = document.getElementById("knowledgeDetails");
+            const detailsTitle = document.getElementById("knowledgeDetailsTitle");
+            const detailsContent = document.getElementById("knowledgeDetailsContent");
+
+            const data = cropsData[currentLang][crop];
+
+            detailsTitle.textContent = crop;
+            detailsContent.innerHTML = `
+                <p><strong>Cultivation:</strong> ${data.cultivation}</p>
+                <p><strong>Common Diseases:</strong></p>
+                <ul>
+                    <li>${data.diseases.replace(/\d\./g, '</li><li>')}</li>
+                </ul>
+                <p><strong>Timing:</strong> ${data.timing}</p>
+            `;
+        }
+
+        // Show Disease details in Disease section
+        function showDiseaseDetails(disease) {
+            const detailsDiv = document.getElementById("diseaseDetails");
+            const detailsTitle = document.getElementById("diseaseDetailsTitle");
+            const detailsContent = document.getElementById("diseaseDetailsContent");
+
+            const data = diseaseData[currentLang][disease];
+
+            detailsTitle.textContent = disease;
+            detailsContent.innerHTML = `
+                <p><strong>Symptoms:</strong> ${data.symptoms}</p>
+                <p><strong>Solution:</strong> ${data.solution}</p>
+            `;
+        }
+
+        // Simple chatbot functionality
+        function sendMessage() {
+            const chatInput = document.getElementById("chatInput");
+            const chatMessages = document.getElementById("chatMessages");
+            const userMessage = chatInput.value.trim();
+
+            if (userMessage === "") return;
+
+            // Display user message
+            const userMsgDiv = document.createElement("div");
+            userMsgDiv.className = "message user-msg";
+            userMsgDiv.textContent = userMessage;
+            chatMessages.appendChild(userMsgDiv);
+
+            // Simple bot response based on keywords
+            let botResponse = translations[currentLang].botResponseDefault;
+            if (userMessage.toLowerCase().includes("weather")) {
+                botResponse = translations[currentLang].botResponseWeather;
+            } else if (userMessage.toLowerCase().includes("paddy") || userMessage.toLowerCase().includes("rice")) {
+                botResponse = translations[currentLang].botResponseCrop;
+            } else if (userMessage.toLowerCase().includes("price") || userMessage.toLowerCase().includes("market")) {
+                botResponse = translations[currentLang].botResponsePrice;
+            }
+
+            // Display bot response after a short delay
+            setTimeout(() => {
+                const botMsgDiv = document.createElement("div");
+                botMsgDiv.className = "message bot-msg";
+                botMsgDiv.textContent = botResponse;
+                chatMessages.appendChild(botMsgDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to bottom
+            }, 500);
+
+            chatInput.value = ""; // Clear input
+        }
+
+        // Attach event listener to input for "Enter" key
+        document.getElementById("chatInput").addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+    </script>
+
+</body>
+</html>
